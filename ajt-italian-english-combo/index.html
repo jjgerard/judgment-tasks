@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ricerca sul linguaggio presso [NOME DELL'UNIVERSITÀ ITALIANA]</title>
+<title>Ricerca sul linguaggio presso l'Università dell'Ulster</title>
 <script src="https://unpkg.com/jspsych@8.3.0"></script>
 <script src="https://unpkg.com/@jspsych/plugin-instructions@2.1.0"></script>
 <script src="https://unpkg.com/@jspsych/plugin-html-button-response@2.1.0"></script>
@@ -116,9 +116,19 @@
    (counterbalanced). The language-background questions always come first.
    ------------------------------------------------------------------ */
 
+/* ======================= SETTINGS (edit here) ======================= */
+const LOGO_SRC = 'https://julianagerard.com/UlsterU/media/ulster.jpg'; // logo on the consent page and between the tasks
+const PLATFORM = 'prolific';
+// Prolific completion link of THIS study (https://app.prolific.com/submissions/complete?cc=...).
+// Fill it in before launching on Prolific: while it is empty, everyone goes to the lab page at the end.
+const COMPLETION_URL = '';
+const LAB_URL = 'https://blogs.ulster.ac.uk/language/'; // for anyone who did not come from Prolific
+
+// keep only letters, digits, _ and - from anything that comes from the URL (it ends up in the file name)
+function clean(s){ return String(s == null ? '' : s).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40); }
+
 const timestamp = Date.now();
 const experiment_version = 'italian_english_gj_combo';
-const filename = timestamp + '_' + experiment_version;
 
 const jsPsych = initJsPsych({
   show_progress_bar: true,
@@ -129,11 +139,20 @@ const jsPsych = initJsPsych({
 
 // random task order: ['it','en'] (Italian first) or ['en','it'] (English first)
 const task_order = jsPsych.randomization.shuffle(['it', 'en']);
+
+// Prolific adds ?PROLIFIC_PID=...&STUDY_ID=...&SESSION_ID=... to the study link
+const participant_id = clean(jsPsych.data.getURLVariable('PROLIFIC_PID'));
+const filename = timestamp + '_' + experiment_version + '_' + (participant_id || 'noid');
+
 const language_name = {it: 'italiano', en: 'inglese'};
 
 jsPsych.data.addProperties({
   subject: timestamp,
   experiment: experiment_version,
+  platform: PLATFORM,
+  prolific_pid: participant_id,
+  study_id: clean(jsPsych.data.getURLVariable('STUDY_ID')),
+  session_id: clean(jsPsych.data.getURLVariable('SESSION_ID')),
   task_order: task_order.join('>')
 });
 
@@ -167,16 +186,16 @@ function placeLogo(){
 }
 window.addEventListener('resize', placeLogo);
 
-const logo = '<img class="page-logo" src="media/coloring/logo_it.png" alt="Logo">';
+const logo = '<img class="page-logo" src="' + LOGO_SRC + '" alt="Ulster University">';
 
 /* ============================ CONSENT ============================ */
 
-const consent1 = "<div>Ricerca sul linguaggio presso [NOME DELL'UNIVERSITÀ ITALIANA]</div><div>Comprensione, produzione ed elaborazione delle frasi</div><div>Modulo di consenso informato del partecipante</div>";
+const consent1 = "<div>Ricerca sul linguaggio presso l'Università dell'Ulster</div><div>Comprensione, produzione ed elaborazione delle frasi</div><div>Modulo di consenso informato del partecipante</div>";
 const consent2 = "Grazie per aver accettato di partecipare a questo studio per la Scuola di Comunicazione e Media dell'Università dell'Ulster. Ti siamo molto grati per la tua partecipazione, poiché fornirà dati preziosi per lo studio scientifico del linguaggio.";
 const consent3 = "Per favore, assicurati di usare il tuo telefono cellulare in orientamento orizzontale.";
 const consent4 = "Scopo dello studio";
 const consent5 = "Questa ricerca è condotta da [NOMI DEI RICERCATORI] dell'[UNIVERSITÀ ITALIANA] e dalla Dott.ssa Juliana Gerard dell'Università dell'Ulster.";
-const consent6 = "Ti invitiamo a partecipare a questo progetto di ricerca perché corrispondi al profilo di partecipanti che cerchiamo: persone adulte di madrelingua italiana che hanno imparato/stanno imparando l'inglese come lingua straniera.";
+const consent6 = "Ti invitiamo a partecipare a questo progetto di ricerca perché sei una persona adulta di madrelingua italiana che parla inglese.";
 const consent7 = "";
 const consent8 = "";
 const consent9 = "Procedura";
@@ -186,10 +205,10 @@ const consent12 = "Poi svolgerai due brevi compiti: uno con frasi in italiano e 
 const consent13 = "";
 const consent14 = "In ciascuno di essi, ti verrà chiesto di leggere in silenzio frasi che possono contenere errori grammaticali.";
 const consent14b = "Poi dovrai indicare quanto ti suona naturale ogni frase usando la scala scorrevole.";
-const consent15 = "Tieni presente che alcune domande sono pensate per verificare il tuo stato di attenzione.";
-const consent15b = "Al termine, potrai partecipare volontariamente all'estrazione di 2 buoni (30 € ciascuno) scrivendo il tuo indirizzo e-mail nell'ultima schermata. Il tuo indirizzo sarà salvato separatamente dalle tue risposte, senza essere collegato ad esse, e sarà utilizzato solo per l'estrazione.";
+const consent15 = "Nota bene: alcune domande sono pensate per verificare la tua attenzione. La tua partecipazione potrebbe non essere approvata se rispondi a queste domande in modo errato.";
+const consent15b = "";
 const consent16 = "Il tuo consenso indica che:";
-const consent17 = "";
+const consent17 = "Hai almeno 18 anni.";
 const consent18 = "Scegli liberamente e volontariamente di partecipare a questo progetto di ricerca.";
 const consent19 = "Comprendi che la tua partecipazione è volontaria e che puoi ritirare i tuoi dati dallo studio in qualsiasi momento.";
 const consent20 = "Accetti che i ricercatori registrino i dati di questa sessione, sapendo che saranno conservati in modo sicuro dalla ricercatrice principale (Dott.ssa Juliana Gerard) su un computer dell'Università dell'Ulster, senza includere informazioni che permettano di identificarti personalmente, e che saranno utilizzati esclusivamente per fini di ricerca.";
@@ -202,7 +221,7 @@ const consent = {
   type: jsPsychInstructions,
   pages: [
     '<div class="consent-page">' +
-      '<img class="crest" src="media/coloring/logo_it.png" alt="Logo">' +
+      '<img class="crest" src="' + LOGO_SRC + '" alt="Ulster University">' +
       '<h1 class="consent-title">' + consent1 + '</h1>' +
       '<p>' + consent2 + '</p>' +
       '<p><b>' + consent3 + '</b></p>' +
@@ -228,7 +247,7 @@ function transitionScreen(text, phase){
   return {
     type: jsPsychInstructions,
     pages: [
-      '<div class="transition-logo"><img src="media/coloring/logo_it.png" alt="Logo"></div>' +
+      '<div class="transition-logo"><img src="' + LOGO_SRC + '" alt="Ulster University"></div>' +
       '<div class="transition-text"><p>' + text + '</p></div>'
     ],
     button_label_next: 'Avanti',
@@ -295,7 +314,7 @@ const leap_demo = {
   preamble: '<p>Per favore, indica la tua età e il tuo sesso:</p>',
   html: '<div class="leap-demo">' +
           '<div class="lang-row"><label for="age">Età</label>' +
-            '<input type="number" id="age" name="age" inputmode="numeric" min="1" max="120" step="1" required style="width:5em; font-size:1em; min-height:44px;"></div>' +
+            '<input type="number" id="age" name="age" inputmode="numeric" min="18" max="120" step="1" required style="width:5em; font-size:1em; min-height:44px;"></div>' +
           '<div class="lang-row" role="radiogroup" aria-label="Sesso">' +
             '<label><input type="radio" name="sex" value="Uomo" required> Uomo</label>' +
             '<label><input type="radio" name="sex" value="Donna" required> Donna</label>' +
@@ -1093,38 +1112,16 @@ const slider_blocks = {it: makeSliderBlock('it'), en: makeSliderBlock('en')};
 /* ============================ END ============================ */
 
 const final = {
-  type: jsPsychSurveyHtmlForm,
-  preamble: '<p>Grazie per la tua partecipazione. Se desideri partecipare all\'estrazione di 2 buoni (30 € ciascuno), per favore, scrivi qui sotto il tuo indirizzo e-mail:</p>',
-  html: '<div class="lang-row" style="justify-content:center;"><label for="raffle_email">Indirizzo e-mail (facoltativo)</label>' +
-        '<input type="email" id="raffle_email" name="raffle_email" autocomplete="email" inputmode="email" style="width:min(18em, 90%); font-size:1em; min-height:44px;"></div>' +
-        '<p>Fai clic su «Invia» per inviare le tue risposte.</p>',
-  button_label: 'Invia',
+  type: jsPsychHtmlButtonResponse,
+  stimulus: '<p>Grazie per la tua partecipazione!</p> <p>Fai clic su «Invia» per inviare le tue risposte.</p>',
+  choices: ['Invia'],
   on_start: setStyle(''),
-  on_load: italianValidation,
-  data: {trial_phase: 'final'},
-  on_finish: function(data){
-    // the e-mail is kept OUT of the answers file: remember it, then blank it in the data
-    raffle_email = ((data.response && data.response.raffle_email) || '').trim();
-    data.response = null;
-  }
+  data: {trial_phase: 'final'}
 };
 
-// ---- Optional raffle e-mail: saved on its own, apart from the answers ----
-let raffle_email = '';
-const LEAVE_URL = "REDIRECT_URL";   // where participants go after finishing
-function leave(){ window.location = LEAVE_URL; }
-
-function saveRaffleEmailAndLeave(){
-  if(!raffle_email){ leave(); return; }
-  // A separate file with a random name (the answers are named with the timestamp), so the two cannot be matched.
-  const cell = /^[=+\-@]/.test(raffle_email) ? "'" + raffle_email : raffle_email;   // never let a spreadsheet read it as a formula
-  const x = new XMLHttpRequest();
-  x.open('POST', 'write_data.php');
-  x.setRequestHeader('Content-Type', 'application/json');
-  x.onload = leave;
-  x.onerror = leave;
-  x.send(JSON.stringify({filename: 'raffle_email_' + jsPsych.randomization.randomID(12), filedata: 'email\n"' + cell.replace(/"/g, '""') + '"\n'}));
-}
+// Prolific participants go back to Prolific; everyone else goes to the lab page
+function leaveUrl(){ return (participant_id && COMPLETION_URL) ? COMPLETION_URL : LAB_URL; }
+function leave(){ window.location = leaveUrl(); }
 
 // The data are sent to the server and the participant is only sent on once the server has accepted them.
 // If saving fails it is retried; after 3 failed attempts the participant can try again, download the
@@ -1139,7 +1136,7 @@ function saveData(name, data){
       '<button class="jspsych-btn" id="download-save">Scarica le mie risposte</button> ' +
       '<button class="jspsych-btn" id="continue-anyway">Continua comunque</button></div>');
     document.getElementById('retry-save').onclick = function(){ attempts = 0; attempt(); };
-    document.getElementById('continue-anyway').onclick = saveRaffleEmailAndLeave;
+    document.getElementById('continue-anyway').onclick = leave;
     document.getElementById('download-save').onclick = function(){
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([data], {type: 'text/csv'}));
@@ -1157,7 +1154,7 @@ function saveData(name, data){
     xhr.onload = function(){
       let ok = xhr.status >= 200 && xhr.status < 300;
       try { const j = JSON.parse(xhr.responseText); if(j && j.ok === false){ ok = false; } } catch(e) {}
-      if(ok){ saveRaffleEmailAndLeave(); } else { failed(); }
+      if(ok){ leave(); } else { failed(); }
     };
     xhr.onerror = failed;
     xhr.ontimeout = failed;
