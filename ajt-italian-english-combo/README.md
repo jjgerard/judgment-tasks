@@ -18,3 +18,7 @@ To fill in before use:
 
 The Italian text is a draft translation and needs checking by a native speaker. The Italian slider asks how
 "naturale" a sentence sounds (following the Spanish); the English task asks how "grammatical" it is.
+
+- Consent page: "use your phone" notice, plus a QR code shown only on computers. The code opens
+  `https://julianagerard.com/UlsterU/ac_combo_ita.html`; make a new one (constant `ON_COMPUTER`) if the address changes.
+  It is hidden from Prolific participants, because the code does not carry their Prolific ID.

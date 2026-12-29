@@ -25,6 +25,8 @@ to `write_data.php` as a separate file named `raffle_email_<random>.csv`. Nothin
 
 ## Settings
 
+- Consent page: "use your phone" notice, plus a QR code shown only on computers. The code opens
+  `https://julianagerard.com/UlsterU/ac_combo_spa.html`; make a new one (constant `ON_COMPUTER`) if the address changes.
 - `LEAVE_URL` (page shown after finishing), the logo path (`media/coloring/uned.png`), `write_data.php`.
 - Text of the consent form: constants `consent1` ... `consent21` near the top of the script. The consent says
   "hasta 20 minutos"; please confirm the duration after a full run.
